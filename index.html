@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Generator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px #00000015;
+        }
+
+        h1 {
+            color: #4338ca;
+        }
+
+        #quote {
+            font-size: 22px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        #author {
+            color: #6366f1;
+            font-weight: bold;
+        }
+
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        .history-item {
+            background: white;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        #message {
+            color: #dc2626;
+            margin: 15px;
+        }
+
+        .date {
+            color: gray;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>✨ Quote Generator</h1>
+        <p>Get inspired with a new quote!</p>
+
+        <div class="card">
+            <p id="quote">Click the button to get a quote.</p>
+            <p id="author"></p>
+
+            <button onclick="getQuote()">New Quote</button>
+            <p id="message"></p>
+        </div>
+
+        <h2>📖 Quote History (Last 10)</h2>
+        <div id="history"></div>
+    </div>
+
+    <script>
+        async function getQuote() {
+            const message = document.getElementById("message");
+            message.textContent = "";
+
+            try {
+                const response = await fetch("/new-quote");
+                const data = await response.json();
+
+                if (!data.success) {
+                    message.textContent = data.message;
+                    return;
+                }
+
+                document.getElementById("quote").textContent =
+                    '"' + data.quote + '"';
+
+                document.getElementById("author").textContent =
+                    "— " + data.author;
+
+                if (!data.saved) {
+                    message.textContent =
+                        "This quote was already saved. Showing it without adding a duplicate.";
+                }
+
+                loadHistory();
+
+            } catch (error) {
+                message.textContent =
+                    "Unable to connect. Please try again.";
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch("/history");
+                const history = await response.json();
+
+                const historyDiv = document.getElementById("history");
+                historyDiv.innerHTML = "";
+
+                history.forEach(item => {
+                    const div = document.createElement("div");
+                    div.className = "history-item";
+
+                    const quote = document.createElement("p");
+                    quote.textContent = '"' + item.quote + '"';
+
+                    const author = document.createElement("strong");
+                    author.textContent = "— " + item.author;
+
+                    const date = document.createElement("p");
+                    date.className = "date";
+                    date.textContent = item.fetched_at;
+
+                    div.append(quote, author, date);
+                    historyDiv.appendChild(div);
+                });
+
+            } catch (error) {
+                document.getElementById("history").textContent =
+                    "Unable to load quote history.";
+            }
+        }
+
+        loadHistory();
+    </script>
+</body>
+</html>
