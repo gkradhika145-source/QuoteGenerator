@@ -44,7 +44,7 @@ QuoteGenerator/
 1. Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_LINK
+git clone [YOUR_GITHUB_REPOSITORY_LINK](https://github.com/gkradhika145-source/QuoteGenerator)
 ```
 
 2. Open the project folder:
